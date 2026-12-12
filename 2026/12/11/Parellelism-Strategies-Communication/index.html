@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#FFA500"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/blog/images/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/blog/images/web-app-manifest-192x192.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/blog/images/favicon-96x96.png">
+  <link rel="mask-icon" href="/blog/images/favicon.svg" color="#FFA500">
+
+<link rel="stylesheet" href="/blog/css/main.css">
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Slab:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&family=Sigmar:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap&subset=latin,latin-ext">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/themes/orange/pace-theme-minimal.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/pace.min.js" integrity="sha256-gqd7YTjg/BtfqWSwsJOvndl0Bxc8gFImLEkXQT8+qj0=" crossorigin="anonymous" defer></script>
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"leony34.github.io","root":"/blog/","images":"/blog/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"kimbie-light","dark":"kimbie-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"gitalk","storage":true,"lazyload":false,"nav":null,"activeClass":"gitalk"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"},"path":"/blog/search.json","localsearch":{"enable":true,"top_n_per_article":-1,"unescape":false,"preload":false}}</script><script src="/blog/js/config.js" defer></script>
+
+    <meta name="description" content="各种并行策略  Data Parallel (DP) 每张 GPU 都有一份模型副本，处理不同的数据 Batch，最后同步梯度（或参数更新）。   训练：提高吞吐量，扩大 Batch Size。   推理：多个模型副本处理不同请求。   代价：训练时需要梯度或参数同步通信。   训练&#x2F;推理都可以用。    Tensor Parallel (TP) 把一个 Transformer 层内部的矩阵计算">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Parellelism Strategies &amp; Communication">
+<meta property="og:url" content="https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/index.html">
+<meta property="og:site_name" content="Welcome to My Blog!">
+<meta property="og:description" content="各种并行策略  Data Parallel (DP) 每张 GPU 都有一份模型副本，处理不同的数据 Batch，最后同步梯度（或参数更新）。   训练：提高吞吐量，扩大 Batch Size。   推理：多个模型副本处理不同请求。   代价：训练时需要梯度或参数同步通信。   训练&#x2F;推理都可以用。    Tensor Parallel (TP) 把一个 Transformer 层内部的矩阵计算">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/00-model.png">
+<meta property="og:image" content="https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/01-dp.png">
+<meta property="og:image" content="https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/02-tp.png">
+<meta property="og:image" content="https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/03-pp.png">
+<meta property="og:image" content="https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/04-cp.png">
+<meta property="og:image" content="https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/05-sp.png">
+<meta property="og:image" content="https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/06-ep.png">
+<meta property="og:image" content="https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/07-combined.png">
+<meta property="article:published_time" content="2026-12-11T09:45:01.000Z">
+<meta property="article:modified_time" content="2026-12-12T06:41:37.808Z">
+<meta property="article:author" content="CleverL">
+<meta property="article:tag" content="blog">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/00-model.png">
+
+
+<link rel="canonical" href="https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"en","comments":true,"permalink":"https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/","path":"2026/12/11/Parellelism-Strategies-Communication/","title":"Parellelism Strategies & Communication"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Parellelism Strategies & Communication | Welcome to My Blog!</title>
+  
+
+
+
+
+
+
+
+
+  
+<script src="/blog/js/utils.js" defer></script><script src="/blog/js/motion.js" defer></script><script src="/blog/js/sidebar.js" defer></script><script src="/blog/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/blog/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+  <script src="/blog/js/third-party/pace.js" defer></script>
+
+
+  
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">true</script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.18.4/katex.min.css" integrity="sha256-GAwtd9Q019pR1mJcUKlk1P1v29ubyHlqCgFsMMSZMfs=" crossorigin="anonymous">
+  <script class="next-config" data-name="katex" type="application/json">{"copy_tex_js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.18.4/contrib/copy-tex.min.js","integrity":"sha256-xXHEm1IMuOkEAoczgoayF4Pjm0dmYLi1bZ4cA37q6v8="}}</script>
+  <script src="/blog/js/third-party/math/katex.js" defer></script>
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/blog/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="Search" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/blog/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Welcome to My Blog!</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">this is a website</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="Toggle navigation bar" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/blog/" rel="section"><i class="fa-solid fa-house fa-fw"></i>Home</a></li><li class="menu-item menu-item-tags"><a href="/blog/tags/" rel="section"><i class="fa-solid fa-tags fa-fw"></i>Tags</a></li><li class="menu-item menu-item-posts"><a href="/blog/archives" rel="section"><i class="fa-solid fa-file-lines fa-fw"></i>posts</a></li><li class="menu-item menu-item-codes"><a href="/blog/downloads/code" rel="section"><i class="fa-solid fa-code fa-fw"></i>codes</a></li><li class="menu-item menu-item-my-main-page"><a href="https://leony34.github.io/" rel="section"><i class="fa-solid fa-earth-asia fa-fw"></i>my main page</a></li><li class="menu-item menu-item-talk"><a href="/blog/talk/" rel="section"><i class="fa fa-comments fa-fw"></i>talk</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>Search
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="Searching..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          Table of Contents
+        </li>
+        <li class="sidebar-nav-overview">
+          Overview
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%90%84%E7%A7%8D%E5%B9%B6%E8%A1%8C%E7%AD%96%E7%95%A5"><span class="nav-number">1.</span> <span class="nav-text"> 各种并行策略</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#data-parallel-dp"><span class="nav-number">1.1.</span> <span class="nav-text"> Data Parallel (DP)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#tensor-parallel-tp"><span class="nav-number">1.2.</span> <span class="nav-text"> Tensor Parallel (TP)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#pipeline-parallel-pp"><span class="nav-number">1.3.</span> <span class="nav-text"> Pipeline Parallel (PP)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#context-parallel-cp"><span class="nav-number">1.4.</span> <span class="nav-text"> Context Parallel (CP)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#sequence-parallel-sp"><span class="nav-number">1.5.</span> <span class="nav-text"> Sequence Parallel (SP)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#expert-parallel-ep"><span class="nav-number">1.6.</span> <span class="nav-text"> Expert Parallel (EP)</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%B8%80%E4%B8%AA%E5%85%B7%E4%BD%93%E7%9A%84%E4%BE%8B%E5%AD%90"><span class="nav-number">2.</span> <span class="nav-text"> 一个具体的例子</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#dp2%E4%B8%A4%E4%BB%BD%E6%A8%A1%E5%9E%8B%E5%A4%84%E7%90%86%E4%B8%8D%E5%90%8C%E6%A0%B7%E6%9C%AC"><span class="nav-number">2.1.</span> <span class="nav-text"> DP&#x3D;2：两份模型，处理不同样本</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#tp2%E6%AF%8F%E5%B1%82-%E6%AF%8F%E4%B8%AA%E4%B8%93%E5%AE%B6%E7%9A%84%E7%9F%A9%E9%98%B5%E5%90%84%E5%88%87%E4%B8%80%E5%8D%8A"><span class="nav-number">2.2.</span> <span class="nav-text"> TP&#x3D;2：每层、每个专家的矩阵各切一半</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#pp2%E6%AF%8F%E5%BC%A0%E5%8D%A1%E8%B4%9F%E8%B4%A3%E4%B8%80%E5%B1%82"><span class="nav-number">2.3.</span> <span class="nav-text"> PP&#x3D;2：每张卡负责一层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#cp2%E5%90%8C%E4%B8%80%E6%9D%A1%E5%BA%8F%E5%88%97%E5%88%86%E6%88%90%E4%B8%A4%E6%AE%B5"><span class="nav-number">2.4.</span> <span class="nav-text"> CP&#x3D;2：同一条序列分成两段</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#sptp2%E5%B9%B6%E6%8A%8A%E9%83%A8%E5%88%86%E6%BF%80%E6%B4%BB%E6%8C%89-token-%E5%88%87%E5%88%86"><span class="nav-number">2.5.</span> <span class="nav-text"> SP：TP&#x3D;2，并把部分激活按 Token 切分</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#ep2%E6%AF%8F%E5%BC%A0%E5%8D%A1%E6%94%BE%E4%B8%A4%E4%B8%AA%E5%AE%8C%E6%95%B4%E4%B8%93%E5%AE%B6"><span class="nav-number">2.6.</span> <span class="nav-text"> EP&#x3D;2：每张卡放两个完整专家</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%94%BE%E5%9C%A8%E4%B8%80%E8%B5%B7%E5%AF%B9%E6%AF%94"><span class="nav-number">2.7.</span> <span class="nav-text"> 放在一起对比</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#attention-moe-ffn-%E6%94%BE%E5%9C%A8%E4%B8%80%E8%B5%B7"><span class="nav-number">3.</span> <span class="nav-text"> Attention + MoE FFN 放在一起</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E5%B1%82%E9%87%8C%E6%8C%89%E4%BB%80%E4%B9%88%E9%A1%BA%E5%BA%8F%E5%81%9A"><span class="nav-number">3.1.</span> <span class="nav-text"> 一层里按什么顺序做</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E4%B8%AA-token-%E5%AE%9E%E9%99%85%E8%90%BD%E5%9C%A8%E5%93%AA%E5%BC%A0%E5%8D%A1"><span class="nav-number">3.2.</span> <span class="nav-text"> 四个 Token 实际落在哪张卡</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#dp-%E5%92%8C%E6%99%AE%E9%80%9A-ffn-%E6%80%8E%E4%B9%88%E6%94%BE"><span class="nav-number">3.3.</span> <span class="nav-text"> DP 和普通 FFN 怎么放</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">CleverL</p>
+  <div class="site-description" itemprop="description">Life is like a box of chocolates.</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/blog/archives/">
+          <span class="site-state-item-count">79</span>
+          <span class="site-state-item-name">posts</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/blog/tags/">
+        <span class="site-state-item-count">28</span>
+        <span class="site-state-item-name">tags</span></a>
+      </div>
+  </nav>
+</div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="en">
+    <link itemprop="mainEntityOfPage" href="https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/blog/images/avatar.gif">
+      <meta itemprop="name" content="CleverL">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Welcome to My Blog!">
+      <meta itemprop="description" content="Life is like a box of chocolates.">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Parellelism Strategies &amp; Communication | Welcome to My Blog!">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Parellelism Strategies & Communication
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">Posted on</span>
+
+      <time title="Created: 2026-12-11 17:45:01" itemprop="dateCreated datePublished" datetime="2026-12-11T17:45:01+08:00">2026-12-11</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">Edited on</span>
+      <time title="Modified: 2026-12-12 14:41:37" itemprop="dateModified" datetime="2026-12-12T14:41:37+08:00">2026-12-12</time>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1 id="各种并行策略"><a class="markdownIt-Anchor" href="#各种并行策略"></a> 各种并行策略</h1>
+<h2 id="data-parallel-dp"><a class="markdownIt-Anchor" href="#data-parallel-dp"></a> Data Parallel (DP)</h2>
+<p>每张 GPU 都有一份模型副本，处理不同的数据 Batch，最后同步梯度（或参数更新）。</p>
+<ul>
+<li>
+<p>训练：提高吞吐量，扩大 Batch Size。</p>
+</li>
+<li>
+<p>推理：多个模型副本处理不同请求。</p>
+</li>
+<li>
+<p>代价：训练时需要梯度或参数同步通信。</p>
+</li>
+<li>
+<p>训练/推理都可以用。</p>
+</li>
+</ul>
+<h2 id="tensor-parallel-tp"><a class="markdownIt-Anchor" href="#tensor-parallel-tp"></a> Tensor Parallel (TP)</h2>
+<p>把一个 Transformer 层内部的矩阵计算拆分到多张 GPU。</p>
+<ul>
+<li>
+<p>训练：一个模型层太大，一张 GPU 放不下或计算不够快。</p>
+</li>
+<li>
+<p>推理：单层计算分布到多张 GPU。</p>
+</li>
+<li>
+<p>代价：Layer 内需要频繁 All-Reduce、All-Gather 等通信。</p>
+</li>
+<li>
+<p>训练/推理都可以用。</p>
+</li>
+</ul>
+<h2 id="pipeline-parallel-pp"><a class="markdownIt-Anchor" href="#pipeline-parallel-pp"></a> Pipeline Parallel (PP)</h2>
+<p>把 Transformer 的不同层分配到不同 GPU，Micro-batch 像流水线一样依次经过各 GPU。</p>
+<ul>
+<li>
+<p>训练：模型层数太多，单个设备或 TP Group 无法承载。</p>
+</li>
+<li>
+<p>推理：可以做分段部署，但会引入跨阶段延迟。</p>
+</li>
+<li>
+<p>代价：流水线空泡（Pipeline Bubble）、阶段间通信。</p>
+</li>
+<li>
+<p>主要用于训练。</p>
+</li>
+</ul>
+<h2 id="context-parallel-cp"><a class="markdownIt-Anchor" href="#context-parallel-cp"></a> Context Parallel (CP)</h2>
+<p>把输入序列的不同 Token 区间分配到不同 GPU，分布式完成 Attention 等计算。</p>
+<ul>
+<li>
+<p>训练：支持几十万甚至更长的上下文训练。</p>
+</li>
+<li>
+<p>推理：处理超长 Prompt，降低单卡的 KV Cache 和计算压力。</p>
+</li>
+<li>
+<p>代价：Attention 需要跨设备交换信息。</p>
+</li>
+<li>
+<p>用于长上下文训练/推理。</p>
+</li>
+</ul>
+<h2 id="sequence-parallel-sp"><a class="markdownIt-Anchor" href="#sequence-parallel-sp"></a> Sequence Parallel (SP)</h2>
+<p>这里指 Megatron SP：配合 TP，把 LayerNorm、Dropout 等操作的激活沿序列维度切分到多张 GPU。</p>
+<ul>
+<li>
+<p>训练：减少 TP 中重复保存的激活，降低训练显存占用。</p>
+</li>
+<li>
+<p>推理：可配合 TP 切分部分激活，但单 Token Decode 阶段收益有限。</p>
+</li>
+<li>
+<p>代价：需要 All-Gather、Reduce-Scatter 等通信，可替换 TP 中部分 All-Reduce。</p>
+</li>
+<li>
+<p>主要用于训练，通常与 TP 配合使用。</p>
+</li>
+</ul>
+<h2 id="expert-parallel-ep"><a class="markdownIt-Anchor" href="#expert-parallel-ep"></a> Expert Parallel (EP)</h2>
+<p>把 MoE 层的不同 Expert 分配到不同 GPU，Token 根据 Router 的结果发送到对应 GPU 计算，再汇总结果。</p>
+<ul>
+<li>
+<p>训练：专家数量或总参数量太大，需要分散专家权重、梯度和优化器状态。</p>
+</li>
+<li>
+<p>推理：分布式部署 MoE 专家，降低单卡的专家权重显存占用。</p>
+</li>
+<li>
+<p>代价：Token 分发和结果汇总通常需要 All-to-All 通信，还可能出现专家负载不均衡。</p>
+</li>
+<li>
+<p>用于 MoE 模型的训练/推理。</p>
+</li>
+</ul>
+<h1 id="一个具体的例子"><a class="markdownIt-Anchor" href="#一个具体的例子"></a> 一个具体的例子</h1>
+<p>假设有一个两层 Transformer 的 MoE 模型，输入是一条包含 4 个 Token 的序列：</p>
+<p><img src="/blog/2026/12/11/Parellelism-Strategies-Communication/00-model.png" alt="两层 Transformer MoE 模型结构与四个 Token 的专家路由" /></p>
+<p><em>图注：绿色方框是专家，底部灰条表示把专家输出恢复到原 Token 顺序，再送入下一层。两层的专家参数各自独立。</em></p>
+<p>为了方便画图，省略 LayerNorm、残差连接等操作，讨论 SP 时再补上。下面统一假设：</p>
+<ul>
+<li>
+<p>每层 MoE 都有 E1、E2、E3、E4 四个专家。两层的专家参数不同，即每层 4 个，共 8 个专家模块。</p>
+</li>
+<li>
+<p>使用 Top-1 Router，每个 Token 只选择一个专家。为了方便比较，假设两层都得到下面的路由结果。</p>
+</li>
+<li>
+<p>Hidden Size 为 4，Attention 有 2 个 Head，每个 Head 的维度为 2。每个专家使用普通的两层 FFN，中间维度为 8。</p>
+</li>
+<li>
+<p>使用 Causal Attention，后面的 Token 可以看前面的 Token。</p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Token 位置</th>
+<th>选择的专家</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>t1</td>
+<td>E1</td>
+</tr>
+<tr>
+<td>t2</td>
+<td>E3</td>
+</tr>
+<tr>
+<td>t3</td>
+<td>E2</td>
+</tr>
+<tr>
+<td>t4</td>
+<td>E4</td>
+</tr>
+</tbody>
+</table>
+<p>这里的 t1～t4 也用来指代对应位置的激活，实际传输的是向量。进入第二层后，激活已经更新，仍沿用相同的位置名称。</p>
+<p>下面分别演示六种策略，每次使用 GPU0 和 GPU1 两张卡。SP 按 Megatron 的方式配合 TP=2，复用同一组 GPU。配图中蓝色实线分区表示 GPU0，紫色虚线分区表示 GPU1；灰色箭头表示本地数据流，橙色箭头表示跨卡通信。</p>
+<h2 id="dp2两份模型处理不同样本"><a class="markdownIt-Anchor" href="#dp2两份模型处理不同样本"></a> DP=2：两份模型，处理不同样本</h2>
+<p>两张 GPU 都保存完整的两层模型，包括每层的全部 4 个专家。</p>
+<p>但这里只有一条序列 X，一个样本无法平均分给两个 DP 副本。如果把它切成 [t1, t2] 和 [t3, t4]，分别独立计算，t3、t4 就看不到前两个 Token，Attention 的结果会改变。</p>
+<p>所以这里额外增加一条独立样本 Y，每条样本仍然是 4 个 Token：</p>
+<p><img src="/blog/2026/12/11/Parellelism-Strategies-Communication/01-dp.png" alt="DP=2：两张 GPU 的完整模型副本处理不同样本，通过 All-Reduce 同步梯度" /></p>
+<p><em>图注：L1/L2 是两层 Transformer，A 是 Attention，E1–E4 是这一层的全部专家。灰色虚线表示反向计算得到 gX、gY；橙色双向箭头表示梯度归约，两卡最终使用相同的平均梯度。</em></p>
+<ul>
+<li>
+<p>前向：两张卡独立完成各自样本的两层 Attention、Router 和 Expert 计算。</p>
+</li>
+<li>
+<p>反向：各自计算梯度，再通过 All-Reduce 汇总并平均梯度，更新后两份模型参数保持一致。</p>
+</li>
+<li>
+<p>通信：标准 DP 主要同步参数梯度，不需要交换两个独立样本的 Attention 激活。</p>
+</li>
+</ul>
+<p>如果严格只有 X 这一条样本，那么这一轮无法让两个 DP 副本都分到独立样本。</p>
+<h2 id="tp2每层-每个专家的矩阵各切一半"><a class="markdownIt-Anchor" href="#tp2每层-每个专家的矩阵各切一半"></a> TP=2：每层、每个专家的矩阵各切一半</h2>
+<p>两张 GPU 都参与 Layer 1 和 Layer 2，每张卡只保存被切分矩阵的一部分。先看不启用 SP 的情况。</p>
+<p>Attention 有两个 Head，GPU0 负责 Head 1，GPU1 负责 Head 2：</p>
+<p><img src="/blog/2026/12/11/Parellelism-Strategies-Communication/02-tp.png" alt="TP=2：按 Attention Head 和专家 FFN 中间维度切分，归约得到完整输出" /></p>
+<p><em>图注：专家方块中的彩色半块表示本卡持有的 FFN 中间维度分片，两卡都处理全部四个 Token。下方以 t1 在 E1 上的计算为例，将 y0、y1 相加；图中省略了 Attention 输出投影及其后的归约。两层采用相同布局。</em></p>
+<p>每张卡都处理完整的 4 个 Token，但负责不同的 Head。经过各自持有的输出投影矩阵分片后，得到对最终输出的部分贡献，再通过 All-Reduce 相加。</p>
+<p>对于 MoE，两个 GPU 都持有 E1～E4 的权重分片。例如 E1 的 FFN：</p>
+<table>
+<thead>
+<tr>
+<th>权重</th>
+<th>完整形状</th>
+<th>GPU0</th>
+<th>GPU1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W1</td>
+<td>[4, 8]</td>
+<td>前 4 列，[4, 4]</td>
+<td>后 4 列，[4, 4]</td>
+</tr>
+<tr>
+<td>W2</td>
+<td>[8, 4]</td>
+<td>前 4 行，[4, 4]</td>
+<td>后 4 行，[4, 4]</td>
+</tr>
+</tbody>
+</table>
+<p>t1 被路由到 E1 后，两张 GPU 都参与 E1 的计算：</p>
+<p>GPU0 计算 E1 的前半中间特征，得到输出贡献 y0；GPU1 计算后半中间特征，得到 y1。All-Reduce 将两份贡献相加：y = y0 + y1。</p>
+<p>这里 y0、y1 都是长度为 4 的部分和，求和后才是完整 FFN 输出。示意中忽略 Bias。</p>
+<ul>
+<li>
+<p>专家：E1、E2、E3、E4 每一个都由两张卡共同计算，而不是一张卡放两个完整专家。</p>
+</li>
+<li>
+<p>两层：Layer 1 和 Layer 2 都采用相同的切分方式，层间保持 Token 顺序。</p>
+</li>
+<li>
+<p>通信：Attention 输出投影、专家 FFN 输出等位置需要归约各卡的部分结果。</p>
+</li>
+</ul>
+<h2 id="pp2每张卡负责一层"><a class="markdownIt-Anchor" href="#pp2每张卡负责一层"></a> PP=2：每张卡负责一层</h2>
+<p>把模型按层切开，每个阶段拥有这一层的完整 Attention 和全部专家：</p>
+<p><img src="/blog/2026/12/11/Parellelism-Strategies-Communication/03-pp.png" alt="PP=2：第一层和第二层分别部署在两张 GPU 上，阶段之间传递激活与梯度" /></p>
+<p><em>图注：GPU0 保存完整 L1，GPU1 保存完整 L2。橙色实线传递前向激活 H，橙色虚线反向传递梯度 dH；本例 H 的形状为 [4, 4]。</em></p>
+<ul>
+<li>
+<p>前向：GPU0 算完第一层，把四个位置的 Hidden State 发送给 GPU1。</p>
+</li>
+<li>
+<p>反向：GPU1 算完第二层的反向，把阶段输入的梯度发回 GPU0，GPU0 再算第一层的反向。</p>
+</li>
+<li>
+<p>通信：阶段之间发送激活和激活梯度，不需要在两个阶段之间同步同一份权重。</p>
+</li>
+</ul>
+<p>这里只有一个 Micro-batch，GPU1 一开始需要等待 GPU0，流水线利用率较低。有更多独立样本时，可以让 GPU1 处理 X 的第二层，同时 GPU0 处理下一个 Micro-batch 的第一层。</p>
+<p>Micro-batch 通常沿 Batch 维度划分，这里保留每条样本完整的 4 个 Token。</p>
+<h2 id="cp2同一条序列分成两段"><a class="markdownIt-Anchor" href="#cp2同一条序列分成两段"></a> CP=2：同一条序列分成两段</h2>
+<p>两张 GPU 都保存完整的两层模型，包括全部专家，但各自主要保存和计算不同位置的激活：</p>
+<p><img src="/blog/2026/12/11/Parellelism-Strategies-Communication/04-cp.png" alt="CP=2：两张 GPU 各负责两个 Token 的 Q，通过交换 K、V 完成完整上下文的 Attention" /></p>
+<p><em>图注：每卡持有完整权重，主要处理两个位置的激活。Causal Attention 下，GPU1 需要 GPU0 的 K1、V1、K2、V2，GPU0 不需要未来位置的 K、V，因此这里只画前向所需的单向传输。</em></p>
+<p>在 Attention 中，每张卡只负责自己位置的 Q，但需要访问其他位置的 K、V：</p>
+<table>
+<thead>
+<tr>
+<th>GPU</th>
+<th>本地 Q、K、V</th>
+<th>Causal Attention 的可见范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPU0</td>
+<td>Q1、Q2；K1、K2；V1、V2</td>
+<td>t1 看 t1；t2 看 t1、t2</td>
+</tr>
+<tr>
+<td>GPU1</td>
+<td>Q3、Q4；K3、K4；V3、V4</td>
+<td>t3 看 t1～t3；t4 看 t1～t4</td>
+</tr>
+</tbody>
+</table>
+<p>例如，GPU1 要为 t3 计算正确的 Attention，就必须拿到 GPU0 上 t1、t2 的 K、V。实现中可以分块交换和计算，不必一次保存全部远端 K、V。</p>
+<p>进入 MoE 后，专家 FFN 本身没有跨 Token 依赖，可以在本地完成。</p>
+<p>GPU0 上，t1 由本地 E1 计算，t2 由本地 E3 计算；GPU1 上，t3 由本地 E2 计算，t4 由本地 E4 计算。</p>
+<ul>
+<li>
+<p>两层：第一层结束后，GPU0 继续持有 t1、t2 的激活，GPU1 继续持有 t3、t4 的激活。第二层 Attention 再交换这一层的 K、V。</p>
+</li>
+<li>
+<p>反向：除了 Attention 的跨卡梯度通信，复制在两张卡上的参数还需要汇总各位置贡献的梯度。</p>
+</li>
+<li>
+<p>通信：重点是 Attention 的 K、V 交换及对应的梯度通信。</p>
+</li>
+</ul>
+<p>这里按连续区间切分，方便理解。Causal Attention 下，后半段的计算量更大，实际实现可以采用更均衡的位置分配。</p>
+<h2 id="sptp2并把部分激活按-token-切分"><a class="markdownIt-Anchor" href="#sptp2并把部分激活按-token-切分"></a> SP：TP=2，并把部分激活按 Token 切分</h2>
+<p>这里使用 Megatron SP，两张卡的权重切分方式和 TP=2 相同。SP 进一步把 LayerNorm、Dropout、残差等区域的激活按 Token 分开保存。</p>
+<p>GPU0 保存 t1、t2 的完整 Hidden State，GPU1 保存 t3、t4 的完整 Hidden State；两边的激活形状都是 [2, 4]。</p>
+<p>以一层的 Attention 子层为例：</p>
+<p><img src="/blog/2026/12/11/Parellelism-Strategies-Communication/05-sp.png" alt="Megatron SP：本地 LayerNorm、All-Gather、TP Attention、Reduce-Scatter 和本地残差计算" /></p>
+<p><em>图注：从上到下是同一 Attention 子层的激活布局变化。LN 是 LayerNorm；Head 方框包含该 Head 的计算及输出投影分片，之后 Reduce-Scatter 求和并按 Token 切分结果。橙色方框代表集体通信操作，复用这两张 GPU。</em></p>
+<p>MoE 子层也可以按同样的思路理解：先汇集进入 TP 区域所需的激活，按照相同的 Router 结果，让两张卡共同计算每个专家的不同矩阵分片，再归约并按 Token 分发输出。这里 EP=1。</p>
+<ul>
+<li>
+<p>权重：每张卡持有每个专家的一部分，和前面的 TP 例子一致。</p>
+</li>
+<li>
+<p>两层：第一层结束后回到每卡两个 Token 的布局，第二层再重复“按序列切分 → 汇集进入 TP → 归约并切分”的过程。</p>
+</li>
+<li>
+<p>通信：原本 TP 的部分 All-Reduce 可以拆成 Reduce-Scatter 和后续的 All-Gather，让两个 TP 计算区域之间的激活保持切分状态。</p>
+</li>
+</ul>
+<p>SP 中，Attention 计算区域仍然是“每张卡处理全部四个 Token 的部分 Head”；CP 中则是“每张卡负责部分 Token 的 Q，并交换远端 K、V”。</p>
+<h2 id="ep2每张卡放两个完整专家"><a class="markdownIt-Anchor" href="#ep2每张卡放两个完整专家"></a> EP=2：每张卡放两个完整专家</h2>
+<p>每层的专家按下面的方式放置，专家内部的矩阵保持完整：</p>
+<p><img src="/blog/2026/12/11/Parellelism-Strategies-Communication/06-ep.png" alt="EP=2：按专家分发四个 Token，通过两次 All-to-All 完成分发与结果返回" /></p>
+<p><em>图注：上、中、下三排分别是进入 MoE 的位置归属、专家计算和结果返回。第一轮 All-to-All 把 Token 送到专家所在卡，第二轮把输出送回原卡；E1～E4 的矩阵各自完整。橙色方框是通信操作，不是额外设备。</em></p>
+<p>先单独看一层中的 MoE 计算。假设已经完成 Attention，并把这四个位置的激活分成两份。</p>
+<p>GPU0 持有 t1、t2，GPU1 持有 t3、t4。</p>
+<p>Router 得到前面约定的路由结果，按专家所在位置分发：</p>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>进入 MoE 时所在 GPU</th>
+<th>选择的专家</th>
+<th>专家所在 GPU</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>t1</td>
+<td>GPU0</td>
+<td>E1</td>
+<td>GPU0</td>
+<td>本地计算</td>
+</tr>
+<tr>
+<td>t2</td>
+<td>GPU0</td>
+<td>E3</td>
+<td>GPU1</td>
+<td>发送到 GPU1</td>
+</tr>
+<tr>
+<td>t3</td>
+<td>GPU1</td>
+<td>E2</td>
+<td>GPU0</td>
+<td>发送到 GPU0</td>
+</tr>
+<tr>
+<td>t4</td>
+<td>GPU1</td>
+<td>E4</td>
+<td>GPU1</td>
+<td>本地计算</td>
+</tr>
+</tbody>
+</table>
+<p>经过一次 Token 分发后，各 GPU 按专家计算。</p>
+<p>GPU0 的 E1 计算 t1、E2 计算 t3；GPU1 的 E3 计算 t2、E4 计算 t4。</p>
+<p>专家计算结束，再把结果送回 Token 进入 MoE 时所在的 GPU，恢复原来的位置。</p>
+<p>GPU0 拿到 t1、t2 的 MoE 输出，GPU1 拿到 t3、t4 的 MoE 输出。</p>
+<ul>
+<li>
+<p>专家：t2 的 E3 计算完整地发生在 GPU1，GPU0 不持有 E3 的矩阵分片。</p>
+</li>
+<li>
+<p>通信：使用 All-to-All 分发 Token，再使用 All-to-All 返回专家输出；训练反向也需要对应的通信。</p>
+</li>
+<li>
+<p>两层：第二层 MoE 再根据这一层的 Router 结果分发 Token。这里为了比较，假设两层路由相同。</p>
+</li>
+</ul>
+<p>EP 本身只规定专家怎么分布，完整模型还需要安排非专家部分。为了让这个单序列例子只展示 EP，可以让两张卡都保存完整 Attention 和 Router：两卡各自计算四个 Token 的 Attention，进入 MoE 时各取两个位置；第一层 MoE 输出返回后，通过 All-Gather 恢复完整的四个位置，再计算第二层 Attention。训练时还要汇总复制的非专家参数的梯度。</p>
+<p>这个简化安排会重复 Attention 计算。实际系统可以结合 DP、TP、CP 等策略安排非专家部分。</p>
+<h2 id="放在一起对比"><a class="markdownIt-Anchor" href="#放在一起对比"></a> 放在一起对比</h2>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>GPU0 负责什么</th>
+<th>GPU1 负责什么</th>
+<th>主要通信</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DP=2</td>
+<td>完整模型处理样本 X</td>
+<td>完整模型处理另一个样本 Y</td>
+<td>参数梯度 All-Reduce</td>
+</tr>
+<tr>
+<td>TP=2</td>
+<td>每层部分 Head、每个专家的部分矩阵</td>
+<td>其余 Head、每个专家的其余矩阵</td>
+<td>层内部分结果归约</td>
+</tr>
+<tr>
+<td>PP=2</td>
+<td>完整 Layer 1</td>
+<td>完整 Layer 2</td>
+<td>阶段间激活、激活梯度</td>
+</tr>
+<tr>
+<td>CP=2</td>
+<td>两层中的 t1、t2 位置</td>
+<td>两层中的 t3、t4 位置</td>
+<td>Attention K、V 及梯度通信，复制参数的梯度同步</td>
+</tr>
+<tr>
+<td>SP，配合 TP=2</td>
+<td>LayerNorm 等区域的 t1、t2；TP 区域的部分矩阵</td>
+<td>LayerNorm 等区域的 t3、t4；TP 区域的其余矩阵</td>
+<td>All-Gather、Reduce-Scatter</td>
+</tr>
+<tr>
+<td>EP=2</td>
+<td>两层中各自完整的 E1、E2</td>
+<td>两层中各自完整的 E3、E4</td>
+<td>Token 分发、专家结果返回</td>
+</tr>
+</tbody>
+</table>
+<p>上表重点列出各策略的通信，完整训练过程还包含各自需要的反向通信和参数梯度同步。</p>
+<h1 id="attention-moe-ffn-放在一起"><a class="markdownIt-Anchor" href="#attention-moe-ffn-放在一起"></a> Attention + MoE FFN 放在一起</h1>
+<p>下面把一个 Pre-LN Transformer Block 的前向过程串起来。延续前面的模型设定，FFN 使用 MoE，每层 4 个专家、Top-1 路由；残差连接也画出来。</p>
+<p>采用一种常见的组合方式：Attention 使用 TP + SP，长上下文使用 CP；MoE 使用 EP，把完整专家放在不同卡上，专家内部的张量并行度 ETP 设为 1；外层再用 PP 分层、DP 分样本。这里使用 Megatron 支持的 <strong>MoE Parallel Folding</strong>，让 Attention 和专家层在同一批 GPU 上采用不同分组。<a target="_blank" rel="noopener" href="https://docs.nvidia.com/megatron/moe#moe-parallel-folding">MoE 的并行组合与 Folding</a></p>
+<p>为了延续并行度为 2 的例子，选下面这组配置。4 个 Token 仍然只是流程示意，实际使用 CP 的场景通常有更长的序列。</p>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>配置</th>
+<th>GPU 总数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Attention</td>
+<td>TP=2，CP=2，DP=2，PP=2；开启 SP</td>
+<td>2 × 2 × 2 × 2 = 16</td>
+</tr>
+<tr>
+<td>MoE FFN</td>
+<td>ETP=1，EP=2，EDP=4，PP=2</td>
+<td>1 × 2 × 4 × 2 = 16</td>
+</tr>
+</tbody>
+</table>
+<p>两行描述的是同一批 16 张 GPU。SP 复用 TP 组；在这个例子里，Attention 的一对 TP GPU 进入 MoE 后改为一对 EP GPU。原来的两个 CP 分组各有一套专家，再加上两个 DP 副本，所以每组专家有 4 份副本，即 EDP=4。这里的 EDP 是 Expert Data Parallel。</p>
+<p><img src="/blog/2026/12/11/Parellelism-Strategies-Communication/07-combined.png" alt="Attention 与 MoE FFN 组合 TP、SP、CP、EP、PP、DP 的前向数据流" /></p>
+<p><em>图注：主图展开 DP 副本 D0 中 PP0 的第一层，左边是 Attention，右边是 MoE FFN，方框表示操作。橙色方框和箭头表示通信，灰色虚线表示残差旁路；紫色虚线方框表示同一批 GPU 的分组角色变化，本身不代表额外的数据传输。</em></p>
+<p><em>LN 是 LayerNorm，Wo 是 Attention 输出投影。底部单独画出 D0、D1 的梯度同步，橙色虚线表示训练反向阶段的通信。CP 的 K、V 交换与 Attention 分块计算可以重叠，图中按依赖关系画出。</em></p>
+<h2 id="一层里按什么顺序做"><a class="markdownIt-Anchor" href="#一层里按什么顺序做"></a> 一层里按什么顺序做</h2>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>操作</th>
+<th>用到的并行策略</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>各卡保存本地位置的完整 Hidden State，先做 LN，同时保留残差输入 X</td>
+<td>CP + SP</td>
+</tr>
+<tr>
+<td>2</td>
+<td>All-Gather 汇集同一 CP 分组内、分散在 TP 卡上的 Token 激活</td>
+<td>TP 组内的 SP 布局转换</td>
+</tr>
+<tr>
+<td>3</td>
+<td>用 QKV 权重分片计算本卡负责的 Head</td>
+<td>TP</td>
+</tr>
+<tr>
+<td>4</td>
+<td>与其他 CP 分组中负责相同 Head 的卡交换 K、V，用本地 Q 计算 Attention</td>
+<td>CP + TP</td>
+</tr>
+<tr>
+<td>5</td>
+<td>各卡计算 Wo 的部分结果，再 Reduce-Scatter：对部分和求和，并按 Token 分发</td>
+<td>TP + SP</td>
+</tr>
+<tr>
+<td>6</td>
+<td>本地做 Dropout、加回残差 X，得到 H；再做下一次 LN 和 Router</td>
+<td>SP 区域的本地计算</td>
+</tr>
+<tr>
+<td>7</td>
+<td>把同一对 GPU 从 TP 分工映射到 EP 分工，按 Router 结果 All-to-All 分发 Token，并在本地按专家整理、组批</td>
+<td>Folding + EP</td>
+</tr>
+<tr>
+<td>8</td>
+<td>每个专家独立执行 W1 → GeLU → W2，使用完整专家矩阵</td>
+<td>EP，ETP=1</td>
+</tr>
+<tr>
+<td>9</td>
+<td>All-to-All 返回专家输出，恢复进入 MoE 时的卡和位置顺序；做 Dropout，加回残差 H</td>
+<td>EP → 原 SP 布局</td>
+</tr>
+<tr>
+<td>10</td>
+<td>第一层结束后，将本卡输出发送给下一 PP 阶段中对应位置的卡，由第二层继续计算</td>
+<td>PP</td>
+</tr>
+</tbody>
+</table>
+<p>注意两类通信的作用不同：<strong>SP 的 All-Gather 汇集的是 TP 组内的输入激活，CP 交换的是跨上下文分组的 K、V</strong>。完成 SP 的汇集后，每张卡仍然只拿到了当前 CP 分组负责的序列位置。<a target="_blank" rel="noopener" href="https://docs.nvidia.com/megatron/parallelism-guide/context-parallel">CP 与 SP 的区别</a></p>
+<h2 id="四个-token-实际落在哪张卡"><a class="markdownIt-Anchor" href="#四个-token-实际落在哪张卡"></a> 四个 Token 实际落在哪张卡</h2>
+<p>只看 D0 的第一层，它占用 4 张 GPU。这里为了平衡 Causal Attention 的计算量，把 CP0 分到 t1、t4，把 CP1 分到 t2、t3；原始位置编号和 Causal Mask 保持不变。</p>
+<table>
+<thead>
+<tr>
+<th>GPU</th>
+<th>CP 分组</th>
+<th>SP 区域保存的位置</th>
+<th>Attention 负责的 Head</th>
+<th>MoE 持有的完整专家</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPU0</td>
+<td>CP0</td>
+<td>t1</td>
+<td>Head 1</td>
+<td>E1、E2</td>
+</tr>
+<tr>
+<td>GPU1</td>
+<td>CP0</td>
+<td>t4</td>
+<td>Head 2</td>
+<td>E3、E4</td>
+</tr>
+<tr>
+<td>GPU2</td>
+<td>CP1</td>
+<td>t2</td>
+<td>Head 1</td>
+<td>E1、E2</td>
+</tr>
+<tr>
+<td>GPU3</td>
+<td>CP1</td>
+<td>t3</td>
+<td>Head 2</td>
+<td>E3、E4</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>
+<p><strong>SP → TP</strong>：GPU0、GPU1 做 All-Gather 后都拿到 t1、t4，但分别计算 Head 1、Head 2；GPU2、GPU3 则都拿到 t2、t3，同样按 Head 分工。每卡激活从 [1, 4] 变为 [2, 4]。</p>
+</li>
+<li>
+<p><strong>CP Attention</strong>：GPU0 与 GPU2 交换 Head 1 所需的 K、V，GPU1 与 GPU3 交换 Head 2 所需的 K、V。例如 t4 的 Q 需要访问所有四个位置的 K、V。</p>
+</li>
+<li>
+<p><strong>TP → SP</strong>：Wo 后的 Reduce-Scatter 对同一位置的输出贡献求和，恢复表格中的位置归属，每卡重新持有 [1, 4] 的激活。</p>
+</li>
+<li>
+<p><strong>EP FFN</strong>：GPU0、GPU1 构成一个 EP 组，GPU2、GPU3 构成另一个。沿用 t1→E1、t2→E3、t3→E2、t4→E4 的路由，GPU2 上的 t2 发到 GPU3 的 E3，GPU3 上的 t3 发到 GPU2 的 E2；t1、t4 由本地专家计算。专家输出再送回原卡。</p>
+</li>
+</ul>
+<p>第二层由下一组 4 张 GPU 按同样方式执行。DP 的另一个副本使用另外 8 张 GPU，处理独立样本。</p>
+<h2 id="dp-和普通-ffn-怎么放"><a class="markdownIt-Anchor" href="#dp-和普通-ffn-怎么放"></a> DP 和普通 FFN 怎么放</h2>
+<p>DP 的作用体现在不同副本处理不同样本，以及训练时同步对应参数副本的梯度。它不是每层前向中的一个额外算子。普通 DDP 可以用 All-Reduce；使用分布式优化器时，常见的是梯度 Reduce-Scatter、更新后权重 All-Gather。CP 中复制的参数、EDP 中复制的专家参数，也要在各自对应的副本组内同步梯度。</p>
+<p>如果换成普通 Dense FFN，右半部分会变成：LN 后做 All-Gather，接列并行 W1、本地激活函数、行并行 W2，再 Reduce-Scatter，最后做 Dropout 和残差相加。它延续 TP + SP 的布局转换；上图选择的是专家矩阵完整、用 EP 分发 Token 的 MoE 路径。</p>
+<p>参考：<a target="_blank" rel="noopener" href="https://docs.nvidia.com/megatron/parallelism-guide">Megatron 并行策略说明</a>、<a target="_blank" rel="noopener" href="https://docs.nvidia.com/megatron/parallelism-guide/context-parallel">Context Parallel 说明</a>、<a target="_blank" rel="noopener" href="https://docs.nvidia.com/megatron/moe">MoE 说明</a>、<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2205.05198">Megatron SP 论文</a>。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/blog/2026/10/26/transformer-worldmodel/" rel="prev" title="From Transformer to World Model">
+                  <i class="fa fa-angle-left"></i> From Transformer to World Model
+                </a>
+            </div>
+            <div class="post-nav-item">
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments gitalk-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">CleverL</span>
+  </div>
+  <div class="powered-by">Powered by <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a>
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="Back to top">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.css" integrity="sha256-AJnUHL7dBv6PGaeyPQJcgQPDjt/Hn/PvYZde1iqfp8U=" crossorigin="anonymous">
+
+<script class="next-config" data-name="gitalk" type="application/json">{"enable":true,"github_id":"LeonY34","repo":"CleverTalk","client_id":"Ov23li88tDepTLlGFzht","client_secret":"02cff4d2fe9ef04873403f86337de858d5e0d50a","admin_user":"LeonY34","distraction_free_mode":true,"proxy":"https://cors-anywhere.azm.workers.dev/https://github.com/login/oauth/access_token","language":"en","body":null,"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.min.js","integrity":"sha256-MVK9MGD/XJaGyIghSVrONSnoXoGh3IFxLw0zfvzpxR4="},"path_md5":"c061edc95e517ac7abbabecd74a11171"}</script>
+<script src="/blog/js/third-party/comments/gitalk.js" defer></script>
+
+</body>
+</html>
