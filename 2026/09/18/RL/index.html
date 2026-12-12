@@ -21,16 +21,16 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"leony34.github.io","root":"/blog/","images":"/blog/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"kimbie-light","dark":"kimbie-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"gitalk","storage":true,"lazyload":false,"nav":null,"activeClass":"gitalk"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"},"path":"/blog/search.json","localsearch":{"enable":true,"top_n_per_article":-1,"unescape":false,"preload":false}}</script><script src="/blog/js/config.js" defer></script>
 
-    <meta name="description" content="Reinforcement Learning  Math 参考https:&#x2F;&#x2F;github.com&#x2F;MathFoundationRL&#x2F;Book-Mathematical-Foundation-of-Reinforcement-Learning。  Concepts  state: S&#x3D;{s1,s2,⋯ ,sn}\mathcal S &#x3D; \{s_1, s_2, \cdots, s_n\}S&#x3D;{s1">
+    <meta name="description" content="Reinforcement Learning  Math 参考https:&#x2F;&#x2F;github.com&#x2F;MathFoundationRL&#x2F;Book-Mathematical-Foundation-of-Reinforcement-Learning。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="RL">
 <meta property="og:url" content="https://leony34.github.io/blog/2026/09/18/RL/index.html">
 <meta property="og:site_name" content="Welcome to My Blog!">
-<meta property="og:description" content="Reinforcement Learning  Math 参考https:&#x2F;&#x2F;github.com&#x2F;MathFoundationRL&#x2F;Book-Mathematical-Foundation-of-Reinforcement-Learning。  Concepts  state: S&#x3D;{s1,s2,⋯ ,sn}\mathcal S &#x3D; \{s_1, s_2, \cdots, s_n\}S&#x3D;{s1">
+<meta property="og:description" content="Reinforcement Learning  Math 参考https:&#x2F;&#x2F;github.com&#x2F;MathFoundationRL&#x2F;Book-Mathematical-Foundation-of-Reinforcement-Learning。">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://leony34.github.io/blog/2026/09/18/RL/image.png">
 <meta property="article:published_time" content="2026-09-18T08:06:45.000Z">
-<meta property="article:modified_time" content="2026-12-11T09:35:50.819Z">
+<meta property="article:modified_time" content="2026-12-12T06:44:15.214Z">
 <meta property="article:author" content="CleverL">
 <meta property="article:tag" content="Machine Learning">
 <meta name="twitter:card" content="summary">
@@ -246,7 +246,7 @@
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">Edited on</span>
-      <time title="Modified: 2026-12-11 17:35:50" itemprop="dateModified" datetime="2026-12-11T17:35:50+08:00">2026-12-11</time>
+      <time title="Modified: 2026-12-12 14:44:15" itemprop="dateModified" datetime="2026-12-12T14:44:15+08:00">2026-12-12</time>
     </span>
 
   
@@ -261,6 +261,7 @@
     <div class="post-body" itemprop="articleBody"><h1 id="reinforcement-learning"><a class="markdownIt-Anchor" href="#reinforcement-learning"></a> Reinforcement Learning</h1>
 <h2 id="math"><a class="markdownIt-Anchor" href="#math"></a> Math</h2>
 <p>参考<a target="_blank" rel="noopener" href="https://github.com/MathFoundationRL/Book-Mathematical-Foundation-of-Reinforcement-Learning">https://github.com/MathFoundationRL/Book-Mathematical-Foundation-of-Reinforcement-Learning</a>。</p>
+<span id="more"></span>
 <h3 id="concepts"><a class="markdownIt-Anchor" href="#concepts"></a> Concepts</h3>
 <ul>
 <li>state: <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">S</mi><mo>=</mo><mo stretchy="false">{</mo><msub><mi>s</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>s</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mtext> </mtext><mo separator="true">,</mo><msub><mi>s</mi><mi>n</mi></msub><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\mathcal S = \{s_1, s_2, \cdots, s_n\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathcal" style="margin-right:0.075em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">⋯</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">}</span></span></span></span>，在某个环境下系统的状态;</li>
