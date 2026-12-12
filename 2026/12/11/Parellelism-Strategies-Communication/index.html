@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/blog/images/favicon-96x96.png">
   <link rel="mask-icon" href="/blog/images/favicon.svg" color="#FFA500">
 
-<link rel="stylesheet" href="/blog/css/main.css">
+<link rel="stylesheet" href="/blog/css/main.css?v=8.29.1">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Slab:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&family=Sigmar:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap&subset=latin,latin-ext">
 
@@ -19,14 +19,14 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/themes/orange/pace-theme-minimal.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/pace.min.js" integrity="sha256-gqd7YTjg/BtfqWSwsJOvndl0Bxc8gFImLEkXQT8+qj0=" crossorigin="anonymous" defer></script>
 
-<script class="next-config" data-name="main" type="application/json">{"hostname":"leony34.github.io","root":"/blog/","images":"/blog/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"kimbie-light","dark":"kimbie-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"gitalk","storage":true,"lazyload":false,"nav":null,"activeClass":"gitalk"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"},"path":"/blog/search.json","localsearch":{"enable":true,"top_n_per_article":-1,"unescape":false,"preload":false}}</script><script src="/blog/js/config.js" defer></script>
+<script class="next-config" data-name="main" type="application/json">{"hostname":"leony34.github.io","root":"/blog/","images":"/blog/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"kimbie-light","dark":"kimbie-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"gitalk","storage":true,"lazyload":false,"nav":null,"activeClass":"gitalk"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"},"path":"/blog/search.json","localsearch":{"enable":true,"top_n_per_article":-1,"unescape":false,"preload":false}}</script><script src="/blog/js/config.js?v=8.29.1" defer></script>
 
-    <meta name="description" content="各种并行策略  Data Parallel (DP) 每张 GPU 都有一份模型副本，处理不同的数据 Batch，最后同步梯度（或参数更新）。   训练：提高吞吐量，扩大 Batch Size。   推理：多个模型副本处理不同请求。   代价：训练时需要梯度或参数同步通信。   训练&#x2F;推理都可以用。    Tensor Parallel (TP) 把一个 Transformer 层内部的矩阵计算">
+    <meta name="description" content="各种并行策略  Data Parallel (DP) 每张 GPU 都有一份模型副本，处理不同的数据 Batch，最后同步梯度（或参数更新）。   训练：提高吞吐量，扩大 Batch Size。   推理：多个模型副本处理不同请求。   代价：训练时需要梯度或参数同步通信。   训练&#x2F;推理都可以用。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Parellelism Strategies &amp; Communication">
 <meta property="og:url" content="https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/index.html">
 <meta property="og:site_name" content="Welcome to My Blog!">
-<meta property="og:description" content="各种并行策略  Data Parallel (DP) 每张 GPU 都有一份模型副本，处理不同的数据 Batch，最后同步梯度（或参数更新）。   训练：提高吞吐量，扩大 Batch Size。   推理：多个模型副本处理不同请求。   代价：训练时需要梯度或参数同步通信。   训练&#x2F;推理都可以用。    Tensor Parallel (TP) 把一个 Transformer 层内部的矩阵计算">
+<meta property="og:description" content="各种并行策略  Data Parallel (DP) 每张 GPU 都有一份模型副本，处理不同的数据 Batch，最后同步梯度（或参数更新）。   训练：提高吞吐量，扩大 Batch Size。   推理：多个模型副本处理不同请求。   代价：训练时需要梯度或参数同步通信。   训练&#x2F;推理都可以用。">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/00-model.png">
 <meta property="og:image" content="https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/01-dp.png">
@@ -37,7 +37,7 @@
 <meta property="og:image" content="https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/06-ep.png">
 <meta property="og:image" content="https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/07-combined.png">
 <meta property="article:published_time" content="2026-12-11T09:45:01.000Z">
-<meta property="article:modified_time" content="2026-12-12T06:41:37.808Z">
+<meta property="article:modified_time" content="2026-12-12T06:54:29.375Z">
 <meta property="article:author" content="CleverL">
 <meta property="article:tag" content="blog">
 <meta name="twitter:card" content="summary">
@@ -61,16 +61,16 @@
 
 
   
-<script src="/blog/js/utils.js" defer></script><script src="/blog/js/motion.js" defer></script><script src="/blog/js/sidebar.js" defer></script><script src="/blog/js/next-boot.js" defer></script>
+<script src="/blog/js/utils.js?v=8.29.1" defer></script><script src="/blog/js/motion.js?v=8.29.1" defer></script><script src="/blog/js/sidebar.js?v=8.29.1" defer></script><script src="/blog/js/next-boot.js?v=8.29.1" defer></script>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
-<script src="/blog/js/third-party/search/local-search.js" defer></script>
+<script src="/blog/js/third-party/search/local-search.js?v=8.29.1" defer></script>
 
 
 
 
 
-  <script src="/blog/js/third-party/pace.js" defer></script>
+  <script src="/blog/js/third-party/pace.js?v=8.29.1" defer></script>
 
 
   
@@ -82,12 +82,12 @@
 
   <script class="next-config" data-name="enableMath" type="application/json">true</script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.18.4/katex.min.css" integrity="sha256-GAwtd9Q019pR1mJcUKlk1P1v29ubyHlqCgFsMMSZMfs=" crossorigin="anonymous">
   <script class="next-config" data-name="katex" type="application/json">{"copy_tex_js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.18.4/contrib/copy-tex.min.js","integrity":"sha256-xXHEm1IMuOkEAoczgoayF4Pjm0dmYLi1bZ4cA37q6v8="}}</script>
-  <script src="/blog/js/third-party/math/katex.js" defer></script>
+  <script src="/blog/js/third-party/math/katex.js?v=8.29.1" defer></script>
 
 
 
   <noscript>
-    <link rel="stylesheet" href="/blog/css/noscript.css">
+    <link rel="stylesheet" href="/blog/css/noscript.css?v=8.29.1">
   </noscript>
 </head>
 
@@ -190,7 +190,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/blog/tags/">
-        <span class="site-state-item-count">28</span>
+        <span class="site-state-item-count">26</span>
         <span class="site-state-item-name">tags</span></a>
       </div>
   </nav>
@@ -253,7 +253,7 @@
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">Edited on</span>
-      <time title="Modified: 2026-12-12 14:41:37" itemprop="dateModified" datetime="2026-12-12T14:41:37+08:00">2026-12-12</time>
+      <time title="Modified: 2026-12-12 14:54:29" itemprop="dateModified" datetime="2026-12-12T14:54:29+08:00">2026-12-12</time>
     </span>
 
   
@@ -282,6 +282,7 @@
 <p>训练/推理都可以用。</p>
 </li>
 </ul>
+<span id="more"></span>
 <h2 id="tensor-parallel-tp"><a class="markdownIt-Anchor" href="#tensor-parallel-tp"></a> Tensor Parallel (TP)</h2>
 <p>把一个 Transformer 层内部的矩阵计算拆分到多张 GPU。</p>
 <ul>
@@ -886,7 +887,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.css" integrity="sha256-AJnUHL7dBv6PGaeyPQJcgQPDjt/Hn/PvYZde1iqfp8U=" crossorigin="anonymous">
 
 <script class="next-config" data-name="gitalk" type="application/json">{"enable":true,"github_id":"LeonY34","repo":"CleverTalk","client_id":"Ov23li88tDepTLlGFzht","client_secret":"02cff4d2fe9ef04873403f86337de858d5e0d50a","admin_user":"LeonY34","distraction_free_mode":true,"proxy":"https://cors-anywhere.azm.workers.dev/https://github.com/login/oauth/access_token","language":"en","body":null,"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.min.js","integrity":"sha256-MVK9MGD/XJaGyIghSVrONSnoXoGh3IFxLw0zfvzpxR4="},"path_md5":"c061edc95e517ac7abbabecd74a11171"}</script>
-<script src="/blog/js/third-party/comments/gitalk.js" defer></script>
+<script src="/blog/js/third-party/comments/gitalk.js?v=8.29.1" defer></script>
 
 </body>
 </html>
