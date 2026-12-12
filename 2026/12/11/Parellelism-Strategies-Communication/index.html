@@ -36,8 +36,9 @@
 <meta property="og:image" content="https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/05-sp.png">
 <meta property="og:image" content="https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/06-ep.png">
 <meta property="og:image" content="https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/07-combined.png">
+<meta property="og:image" content="https://leony34.github.io/blog/2026/12/11/Parellelism-Strategies-Communication/08-comm-methods.png">
 <meta property="article:published_time" content="2026-12-11T09:45:01.000Z">
-<meta property="article:modified_time" content="2026-12-12T06:54:29.375Z">
+<meta property="article:modified_time" content="2026-12-12T07:20:54.062Z">
 <meta property="article:author" content="CleverL">
 <meta property="article:tag" content="blog">
 <meta name="twitter:card" content="summary">
@@ -171,7 +172,7 @@
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%90%84%E7%A7%8D%E5%B9%B6%E8%A1%8C%E7%AD%96%E7%95%A5"><span class="nav-number">1.</span> <span class="nav-text"> 各种并行策略</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#data-parallel-dp"><span class="nav-number">1.1.</span> <span class="nav-text"> Data Parallel (DP)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#tensor-parallel-tp"><span class="nav-number">1.2.</span> <span class="nav-text"> Tensor Parallel (TP)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#pipeline-parallel-pp"><span class="nav-number">1.3.</span> <span class="nav-text"> Pipeline Parallel (PP)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#context-parallel-cp"><span class="nav-number">1.4.</span> <span class="nav-text"> Context Parallel (CP)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#sequence-parallel-sp"><span class="nav-number">1.5.</span> <span class="nav-text"> Sequence Parallel (SP)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#expert-parallel-ep"><span class="nav-number">1.6.</span> <span class="nav-text"> Expert Parallel (EP)</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%B8%80%E4%B8%AA%E5%85%B7%E4%BD%93%E7%9A%84%E4%BE%8B%E5%AD%90"><span class="nav-number">2.</span> <span class="nav-text"> 一个具体的例子</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#dp2%E4%B8%A4%E4%BB%BD%E6%A8%A1%E5%9E%8B%E5%A4%84%E7%90%86%E4%B8%8D%E5%90%8C%E6%A0%B7%E6%9C%AC"><span class="nav-number">2.1.</span> <span class="nav-text"> DP&#x3D;2：两份模型，处理不同样本</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#tp2%E6%AF%8F%E5%B1%82-%E6%AF%8F%E4%B8%AA%E4%B8%93%E5%AE%B6%E7%9A%84%E7%9F%A9%E9%98%B5%E5%90%84%E5%88%87%E4%B8%80%E5%8D%8A"><span class="nav-number">2.2.</span> <span class="nav-text"> TP&#x3D;2：每层、每个专家的矩阵各切一半</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#pp2%E6%AF%8F%E5%BC%A0%E5%8D%A1%E8%B4%9F%E8%B4%A3%E4%B8%80%E5%B1%82"><span class="nav-number">2.3.</span> <span class="nav-text"> PP&#x3D;2：每张卡负责一层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#cp2%E5%90%8C%E4%B8%80%E6%9D%A1%E5%BA%8F%E5%88%97%E5%88%86%E6%88%90%E4%B8%A4%E6%AE%B5"><span class="nav-number">2.4.</span> <span class="nav-text"> CP&#x3D;2：同一条序列分成两段</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#sptp2%E5%B9%B6%E6%8A%8A%E9%83%A8%E5%88%86%E6%BF%80%E6%B4%BB%E6%8C%89-token-%E5%88%87%E5%88%86"><span class="nav-number">2.5.</span> <span class="nav-text"> SP：TP&#x3D;2，并把部分激活按 Token 切分</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#ep2%E6%AF%8F%E5%BC%A0%E5%8D%A1%E6%94%BE%E4%B8%A4%E4%B8%AA%E5%AE%8C%E6%95%B4%E4%B8%93%E5%AE%B6"><span class="nav-number">2.6.</span> <span class="nav-text"> EP&#x3D;2：每张卡放两个完整专家</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%94%BE%E5%9C%A8%E4%B8%80%E8%B5%B7%E5%AF%B9%E6%AF%94"><span class="nav-number">2.7.</span> <span class="nav-text"> 放在一起对比</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#attention-moe-ffn-%E6%94%BE%E5%9C%A8%E4%B8%80%E8%B5%B7"><span class="nav-number">3.</span> <span class="nav-text"> Attention + MoE FFN 放在一起</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E5%B1%82%E9%87%8C%E6%8C%89%E4%BB%80%E4%B9%88%E9%A1%BA%E5%BA%8F%E5%81%9A"><span class="nav-number">3.1.</span> <span class="nav-text"> 一层里按什么顺序做</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E4%B8%AA-token-%E5%AE%9E%E9%99%85%E8%90%BD%E5%9C%A8%E5%93%AA%E5%BC%A0%E5%8D%A1"><span class="nav-number">3.2.</span> <span class="nav-text"> 四个 Token 实际落在哪张卡</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#dp-%E5%92%8C%E6%99%AE%E9%80%9A-ffn-%E6%80%8E%E4%B9%88%E6%94%BE"><span class="nav-number">3.3.</span> <span class="nav-text"> DP 和普通 FFN 怎么放</span></a></li></ol></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%90%84%E7%A7%8D%E5%B9%B6%E8%A1%8C%E7%AD%96%E7%95%A5"><span class="nav-number">1.</span> <span class="nav-text"> 各种并行策略</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#data-parallel-dp"><span class="nav-number">1.1.</span> <span class="nav-text"> Data Parallel (DP)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#tensor-parallel-tp"><span class="nav-number">1.2.</span> <span class="nav-text"> Tensor Parallel (TP)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#pipeline-parallel-pp"><span class="nav-number">1.3.</span> <span class="nav-text"> Pipeline Parallel (PP)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#context-parallel-cp"><span class="nav-number">1.4.</span> <span class="nav-text"> Context Parallel (CP)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#sequence-parallel-sp"><span class="nav-number">1.5.</span> <span class="nav-text"> Sequence Parallel (SP)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#expert-parallel-ep"><span class="nav-number">1.6.</span> <span class="nav-text"> Expert Parallel (EP)</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%B8%80%E4%B8%AA%E5%85%B7%E4%BD%93%E7%9A%84%E4%BE%8B%E5%AD%90"><span class="nav-number">2.</span> <span class="nav-text"> 一个具体的例子</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#dp2%E4%B8%A4%E4%BB%BD%E6%A8%A1%E5%9E%8B%E5%A4%84%E7%90%86%E4%B8%8D%E5%90%8C%E6%A0%B7%E6%9C%AC"><span class="nav-number">2.1.</span> <span class="nav-text"> DP&#x3D;2：两份模型，处理不同样本</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#tp2%E6%AF%8F%E5%B1%82-%E6%AF%8F%E4%B8%AA%E4%B8%93%E5%AE%B6%E7%9A%84%E7%9F%A9%E9%98%B5%E5%90%84%E5%88%87%E4%B8%80%E5%8D%8A"><span class="nav-number">2.2.</span> <span class="nav-text"> TP&#x3D;2：每层、每个专家的矩阵各切一半</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#pp2%E6%AF%8F%E5%BC%A0%E5%8D%A1%E8%B4%9F%E8%B4%A3%E4%B8%80%E5%B1%82"><span class="nav-number">2.3.</span> <span class="nav-text"> PP&#x3D;2：每张卡负责一层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#cp2%E9%A6%96%E5%B0%BE%E9%85%8D%E5%AF%B9%E5%88%92%E5%88%86%E5%90%8C%E4%B8%80%E6%9D%A1%E5%BA%8F%E5%88%97"><span class="nav-number">2.4.</span> <span class="nav-text"> CP&#x3D;2：首尾配对划分同一条序列</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%80%9A%E4%BF%A1%E5%BC%80%E9%94%80%E6%98%AF%E5%90%A6%E5%9D%87%E8%A1%A1"><span class="nav-number">2.4.1.</span> <span class="nav-text"> 通信开销是否均衡</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#cp-%E6%98%AF%E5%90%A6%E5%8F%AA%E4%BD%9C%E7%94%A8%E4%BA%8E-attention"><span class="nav-number">2.4.2.</span> <span class="nav-text"> CP 是否只作用于 Attention</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%BF%99%E9%87%8C%E4%BD%BF%E7%94%A8%E4%BB%80%E4%B9%88%E9%80%9A%E4%BF%A1%E5%8E%9F%E8%AF%AD"><span class="nav-number">2.4.3.</span> <span class="nav-text"> 这里使用什么通信原语</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#sptp2%E5%B9%B6%E6%8A%8A%E9%83%A8%E5%88%86%E6%BF%80%E6%B4%BB%E6%8C%89-token-%E5%88%87%E5%88%86"><span class="nav-number">2.5.</span> <span class="nav-text"> SP：TP&#x3D;2，并把部分激活按 Token 切分</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#ep2%E6%AF%8F%E5%BC%A0%E5%8D%A1%E6%94%BE%E4%B8%A4%E4%B8%AA%E5%AE%8C%E6%95%B4%E4%B8%93%E5%AE%B6"><span class="nav-number">2.6.</span> <span class="nav-text"> EP&#x3D;2：每张卡放两个完整专家</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%94%BE%E5%9C%A8%E4%B8%80%E8%B5%B7%E5%AF%B9%E6%AF%94"><span class="nav-number">2.7.</span> <span class="nav-text"> 放在一起对比</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#attention-moe-ffn-%E6%94%BE%E5%9C%A8%E4%B8%80%E8%B5%B7"><span class="nav-number">3.</span> <span class="nav-text"> Attention + MoE FFN 放在一起</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E5%B1%82%E9%87%8C%E6%8C%89%E4%BB%80%E4%B9%88%E9%A1%BA%E5%BA%8F%E5%81%9A"><span class="nav-number">3.1.</span> <span class="nav-text"> 一层里按什么顺序做</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E4%B8%AA-token-%E5%AE%9E%E9%99%85%E8%90%BD%E5%9C%A8%E5%93%AA%E5%BC%A0%E5%8D%A1"><span class="nav-number">3.2.</span> <span class="nav-text"> 四个 Token 实际落在哪张卡</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#dp-%E5%92%8C%E6%99%AE%E9%80%9A-ffn-%E6%80%8E%E4%B9%88%E6%94%BE"><span class="nav-number">3.3.</span> <span class="nav-text"> DP 和普通 FFN 怎么放</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E9%80%9A%E4%BF%A1%E5%8E%9F%E8%AF%AD%E4%B8%8E%E9%80%9A%E4%BF%A1%E6%96%B9%E6%B3%95"><span class="nav-number">4.</span> <span class="nav-text"> 通信原语与通信方法</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B8%B8%E7%94%A8%E9%80%9A%E4%BF%A1%E5%8E%9F%E8%AF%AD"><span class="nav-number">4.1.</span> <span class="nav-text"> 常用通信原语</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%94%A8%E5%90%8C%E4%B8%80%E7%BB%84%E6%95%B0%E5%AD%97%E5%8C%BA%E5%88%86%E5%9B%9B%E4%B8%AA%E6%93%8D%E4%BD%9C"><span class="nav-number">4.1.1.</span> <span class="nav-text"> 用同一组数字区分四个操作</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%95%B0%E6%8D%AE%E9%95%BF%E5%BA%A6%E4%B8%8D%E4%B8%80%E6%A0%B7%E6%97%B6"><span class="nav-number">4.1.2.</span> <span class="nav-text"> 数据长度不一样时</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E9%80%9A%E4%BF%A1%E7%AE%97%E6%B3%95%E4%B8%8E%E9%80%BB%E8%BE%91%E6%8B%93%E6%89%91"><span class="nav-number">4.2.</span> <span class="nav-text"> 常见通信算法与逻辑拓扑</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#ring-all-reduce-%E6%80%8E%E4%B9%88%E5%81%9A"><span class="nav-number">4.2.1.</span> <span class="nav-text"> Ring All-Reduce 怎么做</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#hierarchical-%E7%9A%84%E4%B8%80%E4%B8%AA%E4%BE%8B%E5%AD%90"><span class="nav-number">4.2.2.</span> <span class="nav-text"> Hierarchical 的一个例子</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%80%9A%E4%BF%A1%E9%87%8F%E5%92%8C%E8%80%97%E6%97%B6%E6%80%8E%E4%B9%88%E4%BC%B0%E7%AE%97"><span class="nav-number">4.3.</span> <span class="nav-text"> 通信量和耗时怎么估算</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%92%8C%E5%89%8D%E9%9D%A2%E7%9A%84%E5%B9%B6%E8%A1%8C%E7%AD%96%E7%95%A5%E5%AF%B9%E7%85%A7"><span class="nav-number">4.4.</span> <span class="nav-text"> 和前面的并行策略对照</span></a></li></ol></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -253,7 +254,7 @@
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">Edited on</span>
-      <time title="Modified: 2026-12-12 14:54:29" itemprop="dateModified" datetime="2026-12-12T14:54:29+08:00">2026-12-12</time>
+      <time title="Modified: 2026-12-12 15:20:54" itemprop="dateModified" datetime="2026-12-12T15:20:54+08:00">2026-12-12</time>
     </span>
 
   
@@ -490,10 +491,10 @@
 </ul>
 <p>这里只有一个 Micro-batch，GPU1 一开始需要等待 GPU0，流水线利用率较低。有更多独立样本时，可以让 GPU1 处理 X 的第二层，同时 GPU0 处理下一个 Micro-batch 的第一层。</p>
 <p>Micro-batch 通常沿 Batch 维度划分，这里保留每条样本完整的 4 个 Token。</p>
-<h2 id="cp2同一条序列分成两段"><a class="markdownIt-Anchor" href="#cp2同一条序列分成两段"></a> CP=2：同一条序列分成两段</h2>
-<p>两张 GPU 都保存完整的两层模型，包括全部专家，但各自主要保存和计算不同位置的激活：</p>
-<p><img src="/blog/2026/12/11/Parellelism-Strategies-Communication/04-cp.png" alt="CP=2：两张 GPU 各负责两个 Token 的 Q，通过交换 K、V 完成完整上下文的 Attention" /></p>
-<p><em>图注：每卡持有完整权重，主要处理两个位置的激活。Causal Attention 下，GPU1 需要 GPU0 的 K1、V1、K2、V2，GPU0 不需要未来位置的 K、V，因此这里只画前向所需的单向传输。</em></p>
+<h2 id="cp2首尾配对划分同一条序列"><a class="markdownIt-Anchor" href="#cp2首尾配对划分同一条序列"></a> CP=2：首尾配对划分同一条序列</h2>
+<p>两张 GPU 都保存完整的两层模型，包括全部专家，但各自主要保存和计算不同位置的激活。这里采用首尾配对：GPU0 负责 t1、t4，GPU1 负责 t2、t3；对应位置的 Q、K、V 一起分配。</p>
+<p><img src="/blog/2026/12/11/Parellelism-Strategies-Communication/04-cp.png" alt="CP=2：GPU0 负责 Q1、Q4，GPU1 负责 Q2、Q3，使用 SendRecv 交换等大的 KV 块" /></p>
+<p><em>图注：每卡持有完整权重。GPU0 的有效 Q–K 配对数为 1+4=5，GPU1 为 2+3=5。橙色双向箭头表示按整块 SendRecv 交换 K、V：每卡发送两个位置的 KV，也接收两个位置的 KV。原始位置编号和 Causal Mask 保持不变。</em></p>
 <p>在 Attention 中，每张卡只负责自己位置的 Q，但需要访问其他位置的 K、V：</p>
 <table>
 <thead>
@@ -506,22 +507,22 @@
 <tbody>
 <tr>
 <td>GPU0</td>
-<td>Q1、Q2；K1、K2；V1、V2</td>
-<td>t1 看 t1；t2 看 t1、t2</td>
+<td>Q1、Q4；K1、K4；V1、V4</td>
+<td>t1 看 t1；t4 看 t1～t4</td>
 </tr>
 <tr>
 <td>GPU1</td>
-<td>Q3、Q4；K3、K4；V3、V4</td>
-<td>t3 看 t1～t3；t4 看 t1～t4</td>
+<td>Q2、Q3；K2、K3；V2、V3</td>
+<td>t2 看 t1、t2；t3 看 t1～t3</td>
 </tr>
 </tbody>
 </table>
-<p>例如，GPU1 要为 t3 计算正确的 Attention，就必须拿到 GPU0 上 t1、t2 的 K、V。实现中可以分块交换和计算，不必一次保存全部远端 K、V。</p>
+<p>GPU0 计算 Q4 时需要 GPU1 的 K2、V2、K3、V3；GPU1 计算 Q2、Q3 时需要 GPU0 的 K1、V1。整块交换还会把 K4、V4 送到 GPU1，但它们在 GPU1 上被 Causal Mask 排除，不参与有效 Attention 计算。实现中可以分块交换和计算，不必一次保存全部远端 K、V。</p>
 <p>进入 MoE 后，专家 FFN 本身没有跨 Token 依赖，可以在本地完成。</p>
-<p>GPU0 上，t1 由本地 E1 计算，t2 由本地 E3 计算；GPU1 上，t3 由本地 E2 计算，t4 由本地 E4 计算。</p>
+<p>GPU0 上，t1 由本地 E1 计算，t4 由本地 E4 计算；GPU1 上，t2 由本地 E3 计算，t3 由本地 E2 计算。</p>
 <ul>
 <li>
-<p>两层：第一层结束后，GPU0 继续持有 t1、t2 的激活，GPU1 继续持有 t3、t4 的激活。第二层 Attention 再交换这一层的 K、V。</p>
+<p>两层：第一层结束后，GPU0 继续持有 t1、t4 的激活，GPU1 继续持有 t2、t3 的激活。第二层根据自己的输入重新计算 Q、K、V，再交换这一层的 K、V。</p>
 </li>
 <li>
 <p>反向：除了 Attention 的跨卡梯度通信，复制在两张卡上的参数还需要汇总各位置贡献的梯度。</p>
@@ -530,7 +531,56 @@
 <p>通信：重点是 Attention 的 K、V 交换及对应的梯度通信。</p>
 </li>
 </ul>
-<p>这里按连续区间切分，方便理解。Causal Attention 下，后半段的计算量更大，实际实现可以采用更均衡的位置分配。</p>
+<h3 id="通信开销是否均衡"><a class="markdownIt-Anchor" href="#通信开销是否均衡"></a> 通信开销是否均衡</h3>
+<p>要区分“最少需要多少远端 KV”和“实际通信发送多少字节”。上例 GPU0 需要两个远端位置的 KV，GPU1 只需要一个，所以首尾配对平衡了计算量，不代表最少必要的远端 KV 数量相同。</p>
+<p>图中选择固定大小的整块 Ring 方案，两张卡都发送、接收等大的块，因此通信字节量对称。按前面的 Hidden Size=4、两个 MHA Head、BF16 计算，每个位置的 K+V 占 2 × 4 × 2=16 字节。每卡持有两个位置，所以每卡前向发送 32 字节、接收 32 字节。它换取了规则的通信调度，同时可能传输一些会被 Mask 排除的数据。<a target="_blank" rel="noopener" href="https://github.com/NVIDIA/TransformerEngine/blob/main/transformer_engine/pytorch/attention/dot_product_attention/context_parallel.py">Transformer Engine 的整块 Ring 实现</a></p>
+<p>推广到 CP=p，设一条批次中完整 K+V 的大小为：</p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>M</mi><mo>=</mo><mn>2</mn><mi>B</mi><mi>S</mi><msub><mi>H</mi><mrow><mi>K</mi><mi>V</mi></mrow></msub><mi>d</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">M=2BSH_{KV}dw
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0715em;">K</span><span class="mord mathnormal mtight" style="margin-right:0.2222em;">V</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">d</span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span></span></p>
+<p>B 为 Batch Size，S 为总序列长度，H_KV 为 KV Head 数，d 为每个 Head 的维度，w 为每个元素的字节数。叠加 TP 时，H_KV 使用本 TP 分片实际持有的 KV Head 数。</p>
+<p>每卡保存 M/p 字节，固定整块 Ring 前向做 p−1 轮通信，每轮发送和接收各一个 M/p 的块：</p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>V</mi><mrow><mi>s</mi><mi>e</mi><mi>n</mi><mi>d</mi></mrow></msub><mo>=</mo><msub><mi>V</mi><mrow><mi>r</mi><mi>e</mi><mi>c</mi><mi>v</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow><mi>p</mi></mfrac><mi>M</mi></mrow><annotation encoding="application/x-tex">V_{send}=V_{recv}=\frac{p-1}{p}M
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">se</span><span class="mord mathnormal mtight">n</span><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span><span class="mord mathnormal mtight">ec</span><span class="mord mathnormal mtight" style="margin-right:0.0359em;">v</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.2019em;vertical-align:-0.8804em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">p</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8804em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span></span></span></span></span></p>
+<p>这是每卡、每层、一个 Micro-batch 的前向通信量，不包含 TP、EP、PP 等其他通信。</p>
+<p>例如 B=1、S=8192、H_KV=8、d=128、BF16、CP=4：完整 K+V 为 32 MiB，每卡保存 8 MiB，前向经过 3 轮，各发送 24 MiB、接收 24 MiB。收发合计为每卡 48 MiB；全组实际发送总量为 96 MiB，不能再把接收量重复计为新的网络数据。</p>
+<p>训练反向还需要远端 KV，并把远端计算得到的 dK、dV 贡献归约回原卡。如果不保留前向收到的全部远端 KV，可以按“再次汇集 KV + 归约并分发 dKV”估算：在通信数据类型相同的模型下，反向约为前向的两倍，前向加反向约为三倍。上例对应每卡总发送约 72 MiB、总接收约 72 MiB，不含模型参数梯度同步。字节量均衡不代表每轮耗时和通信隐藏程度完全相同。<a target="_blank" rel="noopener" href="https://docs.nvidia.com/megatron/parallelism-guide/context-parallel">Megatron CP 的前向与反向说明</a></p>
+<h3 id="cp-是否只作用于-attention"><a class="markdownIt-Anchor" href="#cp-是否只作用于-attention"></a> CP 是否只作用于 Attention</h3>
+<p>CP 的序列切分会贯穿整层：各卡的 LayerNorm、QKV 投影、Attention、FFN、残差操作都处理自己负责的位置。LayerNorm 和普通 FFN 没有跨 Token 依赖，因此可以直接在本地计算；Attention 需要访问其他位置的 K、V，才引入 CP 特有的前向激活通信。如果同时开启 TP 或 EP，FFN 中还会有这些策略各自的通信。</p>
+<p>因此，“主要在 Attention 里进行 CP 的激活交换”是对的，但训练还包含 Attention 反向中的通信，以及 CP 组中复制参数的梯度同步。</p>
+<p>每层 K、V 都由本层输入在各卡本地算出，常驻的是本地分片，另加通信时使用的临时缓冲；远端 KV 可以用完释放。训练中它们是本层的激活，下一层会重新计算自己的 K、V。推理时才会把每层 K、V 保留为跨 Decode 步骤复用的 KV cache。</p>
+<h3 id="这里使用什么通信原语"><a class="markdownIt-Anchor" href="#这里使用什么通信原语"></a> 这里使用什么通信原语</h3>
+<table>
+<thead>
+<tr>
+<th>CP 方案</th>
+<th>实际通信原语</th>
+<th>前向如何处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ring / p2p，本图采用</td>
+<td>Send/Recv；PyTorch 中可用 isend、irecv、batch_isend_irecv</td>
+<td>Q 留在本卡，KV 块逐轮流转，可与 Attention 计算重叠</td>
+</tr>
+<tr>
+<td>all_gather</td>
+<td>All-Gather</td>
+<td>先汇集完整 KV，再为本地 Q 计算 Attention</td>
+</tr>
+<tr>
+<td>a2a，类似 Ulysses</td>
+<td>All-to-All</td>
+<td>把序列分片布局转换为 Head 分片布局，计算后再转换回来</td>
+</tr>
+<tr>
+<td>a2a+p2p</td>
+<td>All-to-All + Send/Recv</td>
+<td>先在子组内转换布局，再在子组之间流转 KV</td>
+</tr>
+</tbody>
+</table>
+<p>Ring 的前向在逻辑上实现了分块 KV All-Gather，但实现时不一定调用一次完整的 All-Gather；反向的 dKV 则要完成逻辑上的 Reduce-Scatter，把同一位置的梯度贡献累加并送回所属卡。<a target="_blank" rel="noopener" href="https://docs.nvidia.com/deeplearning/transformer-engine/api/pytorch.html">Transformer Engine 的 CP 通信选项</a></p>
 <h2 id="sptp2并把部分激活按-token-切分"><a class="markdownIt-Anchor" href="#sptp2并把部分激活按-token-切分"></a> SP：TP=2，并把部分激活按 Token 切分</h2>
 <p>这里使用 Megatron SP，两张卡的权重切分方式和 TP=2 相同。SP 进一步把 LayerNorm、Dropout、残差等区域的激活按 Token 分开保存。</p>
 <p>GPU0 保存 t1、t2 的完整 Hidden State，GPU1 保存 t3、t4 的完整 Hidden State；两边的激活形状都是 [2, 4]。</p>
@@ -646,8 +696,8 @@
 </tr>
 <tr>
 <td>CP=2</td>
-<td>两层中的 t1、t2 位置</td>
-<td>两层中的 t3、t4 位置</td>
+<td>两层中的 t1、t4 位置</td>
+<td>两层中的 t2、t3 位置</td>
 <td>Attention K、V 及梯度通信，复制参数的梯度同步</td>
 </tr>
 <tr>
@@ -818,6 +868,313 @@
 <h2 id="dp-和普通-ffn-怎么放"><a class="markdownIt-Anchor" href="#dp-和普通-ffn-怎么放"></a> DP 和普通 FFN 怎么放</h2>
 <p>DP 的作用体现在不同副本处理不同样本，以及训练时同步对应参数副本的梯度。它不是每层前向中的一个额外算子。普通 DDP 可以用 All-Reduce；使用分布式优化器时，常见的是梯度 Reduce-Scatter、更新后权重 All-Gather。CP 中复制的参数、EDP 中复制的专家参数，也要在各自对应的副本组内同步梯度。</p>
 <p>如果换成普通 Dense FFN，右半部分会变成：LN 后做 All-Gather，接列并行 W1、本地激活函数、行并行 W2，再 Reduce-Scatter，最后做 Dropout 和残差相加。它延续 TP + SP 的布局转换；上图选择的是专家矩阵完整、用 EP 分发 Token 的 MoE 路径。</p>
+<h1 id="通信原语与通信方法"><a class="markdownIt-Anchor" href="#通信原语与通信方法"></a> 通信原语与通信方法</h1>
+<p>前面的 All-Reduce、All-Gather、All-to-All 描述的是通信操作的输入和输出；Ring、Tree 描述的是数据如何在参与者之间传递。同一个 All-Reduce 可以使用 Ring，也可以使用树形算法。</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>回答的问题</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>通信原语 / 操作语义</td>
+<td>谁提供什么数据，谁得到什么结果</td>
+<td>All-Reduce、All-Gather、All-to-All</td>
+</tr>
+<tr>
+<td>通信算法 / 逻辑路由</td>
+<td>分几轮，和谁交换，如何分块与归约</td>
+<td>Ring、Tree、Recursive Doubling</td>
+</tr>
+<tr>
+<td>物理互联与传输机制</td>
+<td>数据通过什么链路搬运</td>
+<td>NVLink、PCIe、InfiniBand / RoCE，以及相应的 RDMA、GPU Direct 数据通路</td>
+</tr>
+</tbody>
+</table>
+<p>下面的 Rank 指通信组中的参与者。在本文的一进程一卡例子中，可以直接把一个 Rank 理解为一张 GPU。Root 是某些操作指定的根 Rank。</p>
+<h2 id="常用通信原语"><a class="markdownIt-Anchor" href="#常用通信原语"></a> 常用通信原语</h2>
+<table>
+<thead>
+<tr>
+<th>原语</th>
+<th>做什么</th>
+<th>谁得到结果</th>
+<th>常见用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Send / Recv</td>
+<td>将指定数据从一个 Rank 发送到另一个 Rank</td>
+<td>指定接收者</td>
+<td>PP 阶段传输、CP Ring 的 KV 交换</td>
+</tr>
+<tr>
+<td>Broadcast</td>
+<td>Root 将同一份数据广播给组内所有 Rank</td>
+<td>所有 Rank</td>
+<td>参数初始化、分发公共数据</td>
+</tr>
+<tr>
+<td>Reduce</td>
+<td>对各 Rank 对应位置的数据做 Sum、Max 等归约</td>
+<td>Root</td>
+<td>集中汇总结果</td>
+</tr>
+<tr>
+<td>All-Reduce</td>
+<td>对对应位置做归约，每个 Rank 都得到完整结果</td>
+<td>所有 Rank</td>
+<td>标准 DP 梯度同步、TP 部分和相加</td>
+</tr>
+<tr>
+<td>Scatter</td>
+<td>Root 把一份数据切成不同分片，分发给各 Rank</td>
+<td>每个 Rank 得到自己的分片</td>
+<td>从根节点分发数据</td>
+</tr>
+<tr>
+<td>Gather</td>
+<td>各 Rank 把自己的数据汇集到 Root，通常按 Rank 顺序拼接</td>
+<td>Root</td>
+<td>收集分布式结果</td>
+</tr>
+<tr>
+<td>All-Gather</td>
+<td>各 Rank 的分片汇集、拼接后，每个 Rank 都得到完整数据</td>
+<td>所有 Rank</td>
+<td>SP 输入激活汇集、分片参数汇集</td>
+</tr>
+<tr>
+<td>Reduce-Scatter</td>
+<td>对对应位置做归约，再让各 Rank 各取结果的一片</td>
+<td>每个 Rank 得到归约结果的一个分片</td>
+<td>SP 输出、分片梯度、CP 的 KV 梯度归还</td>
+</tr>
+<tr>
+<td>All-to-All</td>
+<td>每个 Rank 按目的地切分数据，分别发给其他 Rank，同时接收它们发给自己的部分</td>
+<td>每个 Rank 得到发给自己的数据</td>
+<td>EP Token 分发、序列与 Head 布局转换</td>
+</tr>
+<tr>
+<td>Barrier</td>
+<td>等待通信组内所有 Rank 都到达这个同步点</td>
+<td>不生成业务数据结果</td>
+<td>阶段同步、计时边界</td>
+</tr>
+</tbody>
+</table>
+<p>这些是通用语义名称，具体库不一定为每一项都提供独立的原生 API，也可能使用 Send/Recv 或其他原语组合实现。Collective 指通信组共同参与的操作。<a target="_blank" rel="noopener" href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html">NCCL Collective 定义</a>、<a target="_blank" rel="noopener" href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/p2p.html">NCCL P2P 及其组合用法</a></p>
+<p>Reduce 中的操作要另外指定，例如 Sum、Max、Min；求和与求平均也要区分。本文没有特别说明时，Reduce 使用求和。</p>
+<h3 id="用同一组数字区分四个操作"><a class="markdownIt-Anchor" href="#用同一组数字区分四个操作"></a> 用同一组数字区分四个操作</h3>
+<p>假设 GPU0 输入 [1, 2]，GPU1 输入 [10, 20]，每次操作都从这两份原始输入开始。Reduce 使用求和；All-to-All 时，每个数字是一个发往目标 GPU 的分片。</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>GPU0 最终得到</th>
+<th>GPU1 最终得到</th>
+<th>发生了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All-Gather</td>
+<td>[1, 2, 10, 20]</td>
+<td>[1, 2, 10, 20]</td>
+<td>拼接，没有相加</td>
+</tr>
+<tr>
+<td>All-Reduce</td>
+<td>[11, 22]</td>
+<td>[11, 22]</td>
+<td>对应位置相加，每卡保留完整结果</td>
+</tr>
+<tr>
+<td>Reduce-Scatter</td>
+<td>[11]</td>
+<td>[22]</td>
+<td>对应位置相加，再各取一片</td>
+</tr>
+<tr>
+<td>All-to-All</td>
+<td>[1, 10]</td>
+<td>[2, 20]</td>
+<td>每卡的第一片发给 GPU0，第二片发给 GPU1，没有相加</td>
+</tr>
+</tbody>
+</table>
+<p>在数学语义上，All-Reduce 可以由 Reduce + Broadcast 实现，也可以由 Reduce-Scatter + All-Gather 实现。实际库可以把这些阶段融合并流水化，不一定体现为两次独立的 API 调用。</p>
+<h3 id="数据长度不一样时"><a class="markdownIt-Anchor" href="#数据长度不一样时"></a> 数据长度不一样时</h3>
+<p>MoE 中，每个专家收到的 Token 数量可能不同，因此发往各卡的数据量也可能不同。这时会用到 All-to-All 的变长形式，常称 All-to-Allv；具体框架也可能在 All-to-All API 中提供输入、输出分片长度。</p>
+<p>类似地，All-Gatherv 表示各 Rank 提供的分片长度可以不同。固定容量加 Padding 也能处理某些不等长场景，但会传输额外数据。变长只改变各块的大小，不改变“按目的地分发”或“按 Rank 汇集”的语义。</p>
+<h2 id="常见通信算法与逻辑拓扑"><a class="markdownIt-Anchor" href="#常见通信算法与逻辑拓扑"></a> 常见通信算法与逻辑拓扑</h2>
+<p><img src="/blog/2026/12/11/Parellelism-Strategies-Communication/08-comm-methods.png" alt="Ring 与 Tree 的通信路由：环上逐轮传块，树上向上归约、向下广播" /></p>
+<p><em>图注：图中同样是四张 GPU，画的是逻辑通信路由。左侧为单向 Ring，RS、AG 分别是 Reduce-Scatter、All-Gather；右侧为一个简单的 Tree All-Reduce，双向箭头表示先向上 Reduce，再向下 Broadcast。物理互联可以比图中的逻辑路由更丰富。</em></p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>怎么传</th>
+<th>特点与常见用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Direct / Pairwise Exchange</td>
+<td>直接向目的 Rank 发送数据，或按轮次更换通信伙伴</td>
+<td>常用于 All-to-All；并发度受网卡、链路和通信调度影响</td>
+</tr>
+<tr>
+<td>Ring</td>
+<td>将 Rank 排成逻辑环，数据分块逐轮传给邻居</td>
+<td>收发负载规则，适合流水传输大块数据；轮次数随 Rank 数量增长</td>
+</tr>
+<tr>
+<td>Tree</td>
+<td>沿树边向上归约，沿树边向下广播</td>
+<td>平衡树的路径深度约为 log₂p，启动轮次较少；单树中根、内部节点、叶子的负载不同</td>
+</tr>
+<tr>
+<td>Double Binary Tree</td>
+<td>将数据分成两部分，在互补的两棵树上传输</td>
+<td>一棵树的内部节点尽量在另一棵树中成为叶子，改善单树的负载分配；优化实现可同时兼顾带宽和延迟</td>
+</tr>
+<tr>
+<td>Recursive Doubling</td>
+<td>每轮更换伙伴，使已汇集的参与者范围翻倍</td>
+<td>p 为 2 的幂时约 log₂p 轮；可用于 All-Gather、小消息 All-Reduce，具体每轮数据量取决于操作</td>
+</tr>
+<tr>
+<td>Recursive Halving + Doubling</td>
+<td>先递归减半完成 Reduce-Scatter，再递归倍增完成 All-Gather</td>
+<td>一种常见 All-Reduce 实现；在理想等分模型下兼顾对数轮次与较低通信量</td>
+</tr>
+<tr>
+<td>Hierarchical</td>
+<td>按节点、NVLink 域、网卡等分层组织通信</td>
+<td>常见于多节点训练，让节点内、节点间分别采用合适的算法和链路</td>
+</tr>
+</tbody>
+</table>
+<p>NCCL 的 Double Binary Tree 通过互补的两棵树分摊数据与转发负载，因此不能简单认为“树形算法一定带宽差”。<a target="_blank" rel="noopener" href="https://developer.nvidia.com/blog/massively-scale-deep-learning-training-nccl-2-4/">NVIDIA 的双二叉树说明</a></p>
+<p>Recursive Doubling 和 Recursive Halving 是常见的 Collective 算法名称，不表示每个 NCCL 版本都把它们暴露为可选算法。MPICH 的实现中可以直接看到相应的交换步骤和成本模型。<a target="_blank" rel="noopener" href="https://github.com/pmodels/mpich/blob/main/src/mpi/coll/allreduce/allreduce_intra_recursive_doubling.c">Recursive Doubling 实现</a>、<a target="_blank" rel="noopener" href="https://github.com/pmodels/mpich/blob/main/src/mpi/coll/allreduce/allreduce_intra_reduce_scatter_allgather.c">Reduce-Scatter + All-Gather 实现</a></p>
+<h3 id="ring-all-reduce-怎么做"><a class="markdownIt-Anchor" href="#ring-all-reduce-怎么做"></a> Ring All-Reduce 怎么做</h3>
+<p>设有 p 张 GPU，每卡输入一个大小为 M 的张量，先把每个张量分成 p 片：</p>
+<ol>
+<li><strong>Reduce-Scatter 阶段</strong>：沿环经过 p−1 轮，每轮发送、接收并归约一个分片。结束时，每卡拥有一个已汇总所有 Rank 贡献的分片。</li>
+<li><strong>All-Gather 阶段</strong>：再沿环经过 p−1 轮，分发这些已归约的分片。结束时，每卡都拥有完整结果。</li>
+</ol>
+<p>这也是为什么 Ring All-Reduce 通常写成 Reduce-Scatter + All-Gather。CP 的 KV Ring 前向只是在流转、使用 KV，并不需要把各卡的 KV 向量相加，因此不包含这里的求和归约阶段。</p>
+<h3 id="hierarchical-的一个例子"><a class="markdownIt-Anchor" href="#hierarchical-的一个例子"></a> Hierarchical 的一个例子</h3>
+<p>多节点 All-Reduce 可以先在各节点内部 Reduce-Scatter，再让不同节点上持有相同分片的 GPU 做跨节点 All-Reduce，最后在节点内部 All-Gather。</p>
+<p>这样能将不同分片的跨节点通信分配到不同 GPU、不同网卡或链路上。具体采用哪种节点内与节点间算法，需要结合实际拓扑。</p>
+<p>NVLS、SHARP 等还可以利用互联或网络中的归约能力。它们涉及硬件辅助通信，能够与分层、树形等组织方式结合，不改变上层 All-Reduce 等操作的语义。</p>
+<h2 id="通信量和耗时怎么估算"><a class="markdownIt-Anchor" href="#通信量和耗时怎么估算"></a> 通信量和耗时怎么估算</h2>
+<p>先用一个理想模型：p 个 Rank，数据等分、链路同速，忽略协议头、额外拷贝和实现中的流水细节。下面统计的是每个 Rank 的网络发送量，接收量也单独列出。</p>
+<p>M 的含义需要随操作明确：All-Reduce 中是每卡输入及输出大小；All-Gather 中是最终完整结果大小，每卡初始持有 M/p；Reduce-Scatter 中是每卡输入大小，最终各留 M/p。</p>
+<table>
+<thead>
+<tr>
+<th>操作及算法</th>
+<th>逻辑轮次</th>
+<th>每卡发送量</th>
+<th>每卡接收量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ring All-Gather</td>
+<td>p−1</td>
+<td>(p−1)M/p</td>
+<td>(p−1)M/p</td>
+</tr>
+<tr>
+<td>Ring Reduce-Scatter</td>
+<td>p−1</td>
+<td>(p−1)M/p</td>
+<td>(p−1)M/p</td>
+</tr>
+<tr>
+<td>Ring All-Reduce</td>
+<td>2(p−1)</td>
+<td>2(p−1)M/p</td>
+<td>2(p−1)M/p</td>
+</tr>
+<tr>
+<td>Recursive Doubling All-Reduce，p 为 2 的幂</td>
+<td>log₂p</td>
+<td>M log₂p</td>
+<td>M log₂p</td>
+</tr>
+<tr>
+<td>Recursive Halving + Doubling All-Reduce，p 为 2 的幂</td>
+<td>2 log₂p</td>
+<td>2(p−1)M/p</td>
+<td>2(p−1)M/p</td>
+</tr>
+</tbody>
+</table>
+<p>最后两行分别是“每轮交换完整的当前归约张量”和“先等分归约、再汇集”的算法模型，不能混为一谈。</p>
+<p>例如 p=4、M=32 MiB：Ring All-Reduce 有 6 轮，每卡发送 48 MiB、接收 48 MiB；Recursive Doubling All-Reduce 有 2 轮，每卡发送 64 MiB、接收 64 MiB。前者传输量更低，后者启动轮次更少。</p>
+<p>一个粗略的耗时模型是：</p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>T</mi><mo>≈</mo><msub><mi>n</mi><mrow><mi>s</mi><mi>t</mi><mi>e</mi><mi>p</mi><mi>s</mi></mrow></msub><mi>α</mi><mo>+</mo><mfrac><msub><mi>V</mi><mrow><mi>s</mi><mi>e</mi><mi>n</mi><mi>d</mi></mrow></msub><mi>R</mi></mfrac><mo>+</mo><msub><mi>T</mi><mrow><mi>r</mi><mi>e</mi><mi>d</mi><mi>u</mi><mi>c</mi><mi>e</mi></mrow></msub></mrow><annotation encoding="application/x-tex">T\approx n_{steps}\alpha+\frac{V_{send}}{R}+T_{reduce}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">s</span><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight">p</span><span class="mord mathnormal mtight">s</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">se</span><span class="mord mathnormal mtight">n</span><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight">d</span><span class="mord mathnormal mtight">u</span><span class="mord mathnormal mtight">ce</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span></p>
+<p>α 表示每轮通信的启动延迟，R 是有效传输带宽，T_reduce 是必要的本地归约计算开销。全双工、收发能并行时，不能直接把发送量与接收量相加后除以单向带宽来算时间。</p>
+<p>消息较小时，启动轮次往往更重要；消息较大时，传输字节量、链路利用率和流水化往往更重要。实际耗时还受通信重叠、网络竞争和拓扑影响，所以不能给所有规模固定选择 Ring 或 Tree。NCCL 默认会根据拓扑和架构自动选择可用算法，并结合消息规模进行性能选择。<a target="_blank" rel="noopener" href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html#nccl-algo">NCCL 算法选择说明</a>、<a target="_blank" rel="noopener" href="https://github.com/NVIDIA/nccl/blob/master/docs/contrib/architecture/learning/en/math-and-performance.md">NCCL 的性能模型</a></p>
+<h2 id="和前面的并行策略对照"><a class="markdownIt-Anchor" href="#和前面的并行策略对照"></a> 和前面的并行策略对照</h2>
+<table>
+<thead>
+<tr>
+<th>并行策略</th>
+<th>常见通信操作</th>
+<th>常见实现方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>标准 DP</td>
+<td>All-Reduce 同步梯度</td>
+<td>Ring、Tree、Double Tree 或分层算法</td>
+</tr>
+<tr>
+<td>分布式优化器 / 分片训练</td>
+<td>梯度 Reduce-Scatter、参数 All-Gather</td>
+<td>Ring、递归交换、分层算法</td>
+</tr>
+<tr>
+<td>TP</td>
+<td>部分输出 All-Reduce；配合 SP 时用 All-Gather、Reduce-Scatter</td>
+<td>通信库根据操作与拓扑选择算法</td>
+</tr>
+<tr>
+<td>SP</td>
+<td>All-Gather 输入激活，Reduce-Scatter 输出贡献</td>
+<td>在 TP 组内执行相应 Collective</td>
+</tr>
+<tr>
+<td>PP</td>
+<td>阶段间 Send/Recv 激活及梯度</td>
+<td>相邻阶段 P2P，并结合流水线调度</td>
+</tr>
+<tr>
+<td>CP</td>
+<td>KV 汇集、梯度归还或布局转换</td>
+<td>Ring Send/Recv、All-Gather、All-to-All 或混合方案</td>
+</tr>
+<tr>
+<td>EP</td>
+<td>Token 分发和专家结果返回</td>
+<td>All-to-All / 变长交换，也可用专门的 Token Dispatcher</td>
+</tr>
+</tbody>
+</table>
 <p>参考：<a target="_blank" rel="noopener" href="https://docs.nvidia.com/megatron/parallelism-guide">Megatron 并行策略说明</a>、<a target="_blank" rel="noopener" href="https://docs.nvidia.com/megatron/parallelism-guide/context-parallel">Context Parallel 说明</a>、<a target="_blank" rel="noopener" href="https://docs.nvidia.com/megatron/moe">MoE 说明</a>、<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2205.05198">Megatron SP 论文</a>。</p>
 
     </div>
